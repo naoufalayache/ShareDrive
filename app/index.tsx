@@ -57,7 +57,18 @@ export default function CoursesScreen() {
     }
   }
 
-  const total = courses.reduce((somme, course) => somme + course.prix, 0);
+  const prixRestant = courses
+    .filter((course) => !course.achete)
+    .reduce((somme, course) => somme + course.prix * course.quantite, 0);
+
+  const total = courses.reduce(
+    (somme, course) => somme + course.prix * course.quantite,
+    0,
+  );
+
+  function formaterPrix(prix: number) {
+    return `${prix.toFixed(2).replace(".", ",")} €`;
+  }
 
   return (
     <ScrollView
@@ -101,9 +112,30 @@ export default function CoursesScreen() {
         </View>
 
         <View style={styles.totalContainer}>
-          <Text style={styles.totalCaption}>Total estimé</Text>
-          <Text style={styles.total}>
-            {total.toFixed(2).replace(".", ",")} €
+          {Math.round(prixRestant * 100) !== Math.round(total * 100) && (
+            <>
+              <Text style={styles.totalCaption}>Prix restant</Text>
+              <Text style={styles.total}>{formaterPrix(prixRestant)}</Text>
+            </>
+          )}
+
+          <Text
+            style={[
+              styles.totalCaption,
+              Math.round(prixRestant * 100) !== Math.round(total * 100) &&
+                styles.totalCaptionSecondary,
+            ]}
+          >
+            Prix total
+          </Text>
+          <Text
+            style={[
+              styles.total,
+              Math.round(prixRestant * 100) !== Math.round(total * 100) &&
+                styles.totalSecondary,
+            ]}
+          >
+            {formaterPrix(total)}
           </Text>
         </View>
       </View>
@@ -187,6 +219,12 @@ export default function CoursesScreen() {
 }
 
 const styles = StyleSheet.create({
+  totalCaptionSecondary: {
+    marginTop: 8,
+  },
+  totalSecondary: {
+    fontSize: 15,
+  },
   clearButton: {
     alignSelf: "flex-start",
     marginTop: 12,
