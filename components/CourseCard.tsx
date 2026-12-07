@@ -1,95 +1,131 @@
-import { StyleSheet, Text, View } from "react-native";
-import { colors } from "../constants/colors";
+import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { Course } from "../models/course";
+import { colors } from "../constants/colors";
 
 type CourseCardProps = {
   course: Course;
   isLast?: boolean;
+  onToggleAchete: (achete: boolean) => void;
+  onSupprimer: () => void;
 };
 
-export function CourseCard({ course, isLast = false }: CourseCardProps) {
+export function CourseCard({
+  course,
+  isLast = false,
+  onToggleAchete,
+  onSupprimer,
+}: CourseCardProps) {
   return (
     <View style={[styles.card, !isLast && styles.separator]}>
-      <View style={styles.productIcon}>
-        <Text style={styles.iconText}>🛒</Text>
-      </View>
-
       <View style={styles.details}>
-        <Text style={styles.name}>{course.nom}</Text>
+        <Text style={[styles.name, course.achete && styles.achete]}>
+          {course.nom}
+        </Text>
+
         {course.commentaire ? (
-          <Text style={styles.comment}>{course.commentaire}</Text>
+          <Text style={styles.commentaire}>{course.commentaire}</Text>
         ) : null}
+
+        <View style={styles.actions}>
+          <View style={styles.achat}>
+            <Text style={styles.achatLabel}>
+              {course.achete ? "Acheté" : "Pas encore acheté"}
+            </Text>
+            <Switch
+              value={course.achete}
+              onValueChange={onToggleAchete}
+              trackColor={{ false: "#D8D8D2", true: "#A7C9AA" }}
+              thumbColor={course.achete ? "#3E7545" : "#FFFFFF"}
+              accessibilityLabel={`Marquer ${course.nom} comme ${
+                course.achete ? "non acheté" : "acheté"
+              }`}
+            />
+          </View>
+
+          <Pressable
+            accessibilityRole="button"
+            onPress={onSupprimer}
+            hitSlop={8}
+          >
+            <Text style={styles.supprimer}>Supprimer</Text>
+          </Pressable>
+        </View>
       </View>
 
-      <View style={styles.quantity}>
-        <Text style={styles.quantityNumber}>{course.quantite}</Text>
-        <Text style={styles.quantityLabel}>
-          {course.quantite === 1 ? "unité" : "unités"}
+      <View style={styles.infos}>
+        <Text style={styles.quantite}>× {course.quantite}</Text>
+        <Text style={styles.prix}>
+          {course.prix.toLocaleString("fr-FR", {
+            style: "currency",
+            currency: "EUR",
+          })}
         </Text>
       </View>
-
-      <Text style={styles.price}>
-        {course.prix.toFixed(2).replace(".", ",")} €
-      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    minHeight: 88,
+    minHeight: 112,
     paddingHorizontal: 16,
-    paddingVertical: 16,
+    paddingVertical: 14,
     flexDirection: "row",
     alignItems: "center",
-    gap: 14,
+    gap: 12,
     backgroundColor: colors.surface,
   },
   separator: {
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  productIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: colors.soft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  iconText: {
-    fontSize: 19,
-  },
   details: {
     flex: 1,
-    gap: 5,
+    gap: 6,
   },
   name: {
     color: colors.text,
     fontSize: 15,
     fontWeight: "600",
   },
-  comment: {
+  achete: {
+    color: colors.muted,
+    textDecorationLine: "line-through",
+  },
+  commentaire: {
     color: colors.muted,
     fontSize: 12,
   },
-  quantity: {
-    minWidth: 52,
-    alignItems: "flex-end",
+  actions: {
+    marginTop: 2,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
   },
-  quantityNumber: {
-    color: colors.text,
-    fontSize: 14,
-    fontWeight: "600",
+  achat: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
   },
-  quantityLabel: {
-    marginTop: 3,
+  achatLabel: {
     color: colors.muted,
     fontSize: 11,
   },
-  price: {
-    width: 74,
-    textAlign: "right",
+  supprimer: {
+    color: "#A33A32",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  infos: {
+    alignItems: "flex-end",
+    gap: 8,
+  },
+  quantite: {
+    color: colors.muted,
+    fontSize: 13,
+  },
+  prix: {
     color: colors.text,
     fontSize: 14,
     fontWeight: "600",

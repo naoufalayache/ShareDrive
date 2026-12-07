@@ -23,7 +23,7 @@ export default function AddCourseScreen() {
   const [quantite, setQuantite] = useState("1");
   const [commentaire, setCommentaire] = useState("");
 
-  function enregistrerCourse() {
+  async function enregistrerCourse() {
     const nomNettoye = nom.trim();
     const prixNumerique = Number(prix.replace(",", "."));
     const quantiteNumerique = Number(quantite);
@@ -46,7 +46,7 @@ export default function AddCourseScreen() {
       return;
     }
 
-    ajouterCourse({
+    await ajouterCourse({
       nom: nomNettoye,
       prix: prixNumerique,
       quantite: quantiteNumerique,
