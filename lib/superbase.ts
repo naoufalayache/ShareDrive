@@ -7,16 +7,33 @@ const supabasePublishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 if (!supabaseUrl || !supabasePublishableKey) {
   throw new Error(
-    "Les variables EXPO_PUBLIC_SUPABASE_URL et EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY doivent être définies dans .env.",
+    "Les variables Supabase sont manquantes. Vérifie le fichier .env.",
   );
 }
 
+const authStorage = {
+  getItem: async (key: string): Promise<string | null> => {
+    if (typeof localStorage === "undefined") return null;
+    return localStorage.getItem(key);
+  },
+
+  setItem: async (key: string, value: string): Promise<void> => {
+    if (typeof localStorage === "undefined") return;
+    localStorage.setItem(key, value);
+  },
+
+  removeItem: async (key: string): Promise<void> => {
+    if (typeof localStorage === "undefined") return;
+    localStorage.removeItem(key);
+  },
+};
+
 export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
   auth: {
-    storage: localStorage,
+    storage: authStorage,
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,
-    flowType: "pcke",
+    flowType: "pkce",
   },
 });
