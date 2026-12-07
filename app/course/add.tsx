@@ -1,5 +1,5 @@
-import { router } from "expo-router";
-import { useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { useState, useEffect } from "react";
 import {
   Alert,
   KeyboardAvoidingView,
@@ -16,12 +16,28 @@ import { colors } from "../../constants/colors";
 import { useCourses } from "../../context/CoursesContext";
 
 export default function AddCourseScreen() {
-  const { ajouterCourse } = useCourses();
+  const params = useLocalSearchParams<{ id?: string | string[] }>();
+  const id = Array.isArray(params.id) ? params.id[0] : params.id;
+
+  const { courses, ajouterCourse, modifierCourse } = useCourses();
+  const courseAModifier = id
+    ? courses.find((course) => course.id === id)
+    : undefined;
 
   const [nom, setNom] = useState("");
   const [prix, setPrix] = useState("");
   const [quantite, setQuantite] = useState("1");
   const [commentaire, setCommentaire] = useState("");
+  const [enregistrement, setEnregistrement] = useState(false);
+
+  useEffect(() => {
+    if (!courseAModifier) return;
+
+    setNom(courseAModifier.nom);
+    setPrix(String(courseAModifier.prix).replace(".", ","));
+    setQuantite(String(courseAModifier.quantite));
+    setCommentaire(courseAModifier.commentaire ?? "");
+  }, [courseAModifier]);
 
   async function enregistrerCourse() {
     const nomNettoye = nom.trim();
@@ -38,20 +54,26 @@ export default function AddCourseScreen() {
       return;
     }
 
-    if (
-      !Number.isInteger(quantiteNumerique) ||
-      quantiteNumerique < 1
-    ) {
-      Alert.alert("Quantité invalide", "La quantité doit être au moins égale à 1.");
+    if (!Number.isInteger(quantiteNumerique) || quantiteNumerique < 1) {
+      Alert.alert(
+        "Quantité invalide",
+        "La quantité doit être au moins égale à 1.",
+      );
       return;
     }
 
-    await ajouterCourse({
+    const donneesCourse = {
       nom: nomNettoye,
       prix: prixNumerique,
       quantite: quantiteNumerique,
       commentaire: commentaire.trim() || undefined,
-    });
+    };
+
+    if (id) {
+      await modifierCourse(id, donneesCourse);
+    } else {
+      await ajouterCourse(donneesCourse);
+    }
 
     router.back();
   }
@@ -76,7 +98,9 @@ export default function AddCourseScreen() {
           </Pressable>
         </View>
 
-        <Text style={styles.title}>Ajouter un produit</Text>
+        <Text style={styles.title}>
+          {id ? "Modifier le produit" : "Ajouter un produit"}
+        </Text>
         <Text style={styles.subtitle}>
           Ajoute un article à la liste de courses partagée.
         </Text>
@@ -133,15 +157,17 @@ export default function AddCourseScreen() {
               textAlignVertical="top"
               maxLength={250}
             />
-            <Text style={styles.characterCount}>
-              {commentaire.length}/250
-            </Text>
+            <Text style={styles.characterCount}>{commentaire.length}/250</Text>
           </View>
 
           <View style={styles.submitButton}>
             <PrimaryButton
-              title="Ajouter à la liste"
-              onPress={enregistrerCourse}
+              title={
+                id ? "Enregistrer les modifications" : "Ajouter à la liste"
+              }
+              onPress={() => void enregistrerCourse()}
+              loading={enregistrement}
+              disabled={enregistrement}
             />
           </View>
         </View>

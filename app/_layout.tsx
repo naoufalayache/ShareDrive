@@ -22,12 +22,6 @@ function Navigation() {
     } else if (session && routeAuth) {
       router.replace("/");
     }
-
-    if (!session && !routeAuth) {
-      router.replace("/auth/login");
-    } else if (session && routeAuth) {
-      router.replace("/");
-    }
   }, [session, chargementSession, segments, router]);
 
   if (chargementSession) {
@@ -62,7 +56,7 @@ function Navigation() {
     </>
   );
 
-  return session ? <CoursesProvider>{navigation}</CoursesProvider> : navigation;
+  return navigation;
 }
 
 export default function RootLayout() {

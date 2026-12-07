@@ -1,5 +1,6 @@
 import "react-native-url-polyfill/auto";
-import "expo-sqlite/localStorage/install";
+import { Platform } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -11,26 +12,24 @@ if (!supabaseUrl || !supabasePublishableKey) {
   );
 }
 
-const authStorage = {
+const webStorage = {
   getItem: async (key: string): Promise<string | null> => {
-    if (typeof localStorage === "undefined") return null;
-    return localStorage.getItem(key);
+    if (typeof window === "undefined") return null;
+    return window.localStorage.getItem(key);
   },
-
   setItem: async (key: string, value: string): Promise<void> => {
-    if (typeof localStorage === "undefined") return;
-    localStorage.setItem(key, value);
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem(key, value);
   },
-
   removeItem: async (key: string): Promise<void> => {
-    if (typeof localStorage === "undefined") return;
-    localStorage.removeItem(key);
+    if (typeof window === "undefined") return;
+    window.localStorage.removeItem(key);
   },
 };
 
 export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
   auth: {
-    storage: authStorage,
+    storage: Platform.OS === "web" ? webStorage : AsyncStorage,
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,

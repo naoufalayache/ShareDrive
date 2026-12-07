@@ -7,6 +7,7 @@ type CourseCardProps = {
   isLast?: boolean;
   onToggleAchete: (achete: boolean) => void;
   onSupprimer: () => void;
+  onModifier: () => void;
 };
 
 export function CourseCard({
@@ -14,13 +15,26 @@ export function CourseCard({
   isLast = false,
   onToggleAchete,
   onSupprimer,
+  onModifier,
 }: CourseCardProps) {
   return (
     <View style={[styles.card, !isLast && styles.separator]}>
       <View style={styles.details}>
-        <Text style={[styles.name, course.achete && styles.achete]}>
-          {course.nom}
-        </Text>
+        <View style={styles.nameLine}>
+          <Text style={[styles.name, course.achete && styles.achete]}>
+            {course.nom}
+          </Text>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Modifier ${course.nom}`}
+            onPress={onModifier}
+            hitSlop={8}
+            style={styles.editButton}
+          >
+            <Text style={styles.editIcon}>✎</Text>
+          </Pressable>
+        </View>
 
         {course.commentaire ? (
           <Text style={styles.commentaire}>{course.commentaire}</Text>
@@ -66,6 +80,29 @@ export function CourseCard({
 }
 
 const styles = StyleSheet.create({
+  nameLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  name: {
+    flex: 1,
+    color: colors.text,
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  editButton: {
+    width: 30,
+    height: 30,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 9,
+    backgroundColor: colors.soft,
+  },
+  editIcon: {
+    color: colors.text,
+    fontSize: 18,
+  },
   card: {
     minHeight: 112,
     paddingHorizontal: 16,
@@ -82,11 +119,6 @@ const styles = StyleSheet.create({
   details: {
     flex: 1,
     gap: 6,
-  },
-  name: {
-    color: colors.text,
-    fontSize: 15,
-    fontWeight: "600",
   },
   achete: {
     color: colors.muted,

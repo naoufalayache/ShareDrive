@@ -152,6 +152,12 @@ export default function CoursesScreen() {
             key={course.id}
             course={course}
             isLast={index === courses.length - 1}
+            onModifier={() =>
+              router.push({
+                pathname: "/course/add",
+                params: { id: course.id },
+              })
+            }
             onToggleAchete={(achete) => {
               void changerStatutAchat(course.id, achete).catch((error) => {
                 setMessageErreur(

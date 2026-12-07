@@ -20,6 +20,7 @@ type CoursesContextValue = {
   supprimerCourse: (id: string) => Promise<void>;
   viderListe: () => Promise<void>;
   changerStatutAchat: (id: string, achete: boolean) => Promise<void>;
+  modifierCourse: (id: string, course: NouvelleCourse) => Promise<void>;
 };
 
 type CourseSupabase = {
@@ -109,6 +110,33 @@ export function CoursesProvider({ children }: PropsWithChildren) {
     void actualiserCourses();
   }, [session, chargementSession, actualiserCourses]);
 
+  async function modifierCourse(id: string, modifications: NouvelleCourse) {
+    const { data, error } = await supabase
+      .from("courses")
+      .update({
+        nom: modifications.nom,
+        prix: modifications.prix,
+        quantite: modifications.quantite,
+        commentaire: modifications.commentaire ?? null,
+      })
+      .eq("id", id)
+      .select("id, nom, prix, quantite, commentaire, achete")
+      .single();
+
+    if (error) {
+      await deconnecterSur403(error);
+      throw error;
+    }
+
+    const courseModifiee = convertirCourse(data as CourseSupabase);
+
+    setCourses((coursesActuelles) =>
+      coursesActuelles.map((course) =>
+        course.id === id ? courseModifiee : course,
+      ),
+    );
+  }
+
   async function ajouterCourse(nouvelleCourse: NouvelleCourse) {
     const { data, error } = await supabase
       .from("courses")
@@ -121,7 +149,7 @@ export function CoursesProvider({ children }: PropsWithChildren) {
       .select("id, nom, prix, quantite, commentaire, achete")
       .single();
 
-    if (error){
+    if (error) {
       await deconnecterSur403(error);
       throw error;
     }
@@ -160,7 +188,10 @@ export function CoursesProvider({ children }: PropsWithChildren) {
       .select("id, nom, prix, quantite, commentaire, achete")
       .single();
 
-    if (error) throw error;
+    if (error) {
+      await deconnecterSur403(error);
+      throw error;
+    }
 
     const courseModifiee = convertirCourse(data as CourseSupabase);
 
@@ -177,6 +208,7 @@ export function CoursesProvider({ children }: PropsWithChildren) {
         erreur,
         actualiserCourses,
         ajouterCourse,
+        modifierCourse,
         supprimerCourse,
         viderListe,
         changerStatutAchat,
